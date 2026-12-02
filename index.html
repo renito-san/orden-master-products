@@ -68,6 +68,7 @@ footer .btn-blue{flex:1}
 .stepper input{flex:1;width:100%;min-width:0;font-size:25px;font-weight:800;text-align:center;border:1.5px solid var(--line);border-radius:12px;padding:9px 2px;color:var(--ink)}
 .bigmic{width:100%;margin-top:16px;background:var(--blue-soft);border:0;color:var(--blue);font-size:15.5px;padding:13px}
 .bigmic.listening{background:var(--red);color:#fff}
+.micbtn{border:0;background:var(--blue-soft);border-radius:10px;font-size:16px;width:36px;height:36px;align-self:center;flex:none;cursor:pointer}
 .hint{font-size:12px;color:var(--mut);text-align:center;margin-top:9px;min-height:15px}
 .panel .actions{display:flex;gap:8px;margin-top:14px}
 .panel .actions .btn{flex:1;padding:13px}
@@ -195,6 +196,7 @@ function render(){
         '<div class="qtys">' +
         '<div class="qty"><label>INV</label><input type="number" inputmode="numeric" min="0" data-k="i" value="' + (v.i ?? '') + '"></div>' +
         '<div class="qty ord"><label>ORD</label><input type="number" inputmode="numeric" min="0" data-k="o" value="' + (v.o ?? '') + '"></div>' +
+        '<button class="micbtn" title="Dictar por voz">🎤</button>' +
         '</div>';
       row.querySelectorAll('input').forEach(inp => {
         inp.addEventListener('click', e => e.stopPropagation());
@@ -206,6 +208,7 @@ function render(){
         });
         inp.addEventListener('focus', () => inp.select());
       });
+      row.querySelector('.micbtn').addEventListener('click', e => { e.stopPropagation(); openEditor(p); setTimeout(startListen, 300); });
       row.addEventListener('click', () => openEditor(p));
       list.appendChild(row);
     }
