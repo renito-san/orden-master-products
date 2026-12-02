@@ -275,14 +275,14 @@ function parseDictation(text){
   } else if (nums.length){ inv = nums[0]; }
   return {inv, ord, nums};
 }
-let rec = null, listening = false;
+let rec = null, listening = false, dictLang = 'es-PR';
 function stopListen(){ if (rec){ try{ rec.stop(); }catch(e){} } listening = false; const b = $('#eMic'); if (b){ b.classList.remove('listening'); b.textContent = '🎤 Dictar: «inventario 7, orden 5»'; } }
 function startListen(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){ toast('Este navegador no acepta dictado por voz aquí. Usa Safari o Chrome.'); return; }
   if (listening){ stopListen(); return; }
   rec = new SR(); rec.interimResults = false; rec.maxAlternatives = 1;
-  try { rec.lang = 'es-PR'; } catch(e) { rec.lang = 'es-ES'; }
+  rec.lang = dictLang;
   const b = $('#eMic'); b.classList.add('listening'); b.textContent = '🔴 Escuchando… di los números';
   listening = true;
   rec.onresult = e => {
@@ -292,7 +292,19 @@ function startListen(){
     if (r.ord !== null) $('#eOrd').value = r.ord;
     $('#eHint').textContent = 'Escuché: «' + text + '»' + (r.inv === null && r.ord === null ? ' — no entendí números, intenta otra vez.' : '');
   };
-  rec.onerror = e => { $('#eHint').textContent = 'No se pudo escuchar (' + e.error + '). Revisa el permiso del micrófono.'; };
+  rec.onerror = e => {
+    if (e.error === 'language-not-supported' && !window._dictRetry){
+      window._dictRetry = true; dictLang = 'es-ES';
+      $('#eHint').textContent = 'Reintentando el dictado en español general…';
+      setTimeout(() => { listening = false; startListen(); }, 350);
+      return;
+    }
+    const msg = e.error === 'not-allowed' ? 'El iPhone no dio permiso al micrófono. En Safari toca «aA» en la barra → Ajustes del sitio web → Micrófono → Permitir.'
+      : e.error === 'service-not-allowed' ? 'El dictado no está disponible aquí. Activa Ajustes → General → Teclado → «Activar dictado» y abre la app en Safari.'
+      : e.error === 'audio-capture' ? 'No se captó el micrófono. Revisa que ningún otro app lo esté usando.'
+      : 'No se pudo escuchar (' + e.error + ').';
+    $('#eHint').textContent = msg; toast(msg);
+  };
   rec.onend = () => { listening = false; b.classList.remove('listening'); b.textContent = '🎤 Dictar: «inventario 7, orden 5»'; };
   try { rec.start(); } catch(e) { toast('No arrancó el micrófono.'); }
 }
