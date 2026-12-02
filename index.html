@@ -398,7 +398,19 @@ $('#btnFill').addEventListener('click', async () => {
     const out = await doc.save();
     const d = new Date();
     const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    download('Hoja de Ordenes MProducts Rev 10.25 — LLENA ' + stamp + '.pdf', new Blob([out], {type: 'application/pdf'}));
+    const fname = 'Hoja de Ordenes MProducts Rev 10.25 — LLENA ' + stamp + '.pdf';
+    const blob = new Blob([out], {type: 'application/pdf'});
+    const file = new File([blob], fname, {type: 'application/pdf'});
+    if (navigator.canShare && navigator.canShare({files: [file]})){
+      try {
+        await navigator.share({files: [file]});
+        toast('Tu documento, lleno: ' + n + ' números puestos.');
+        return;
+      } catch(e){
+        if (e && e.name === 'AbortError'){ toast('Documento listo (' + n + ' números). Compartir cancelado: tócalo de nuevo para compartir o bajar.'); return; }
+      }
+    }
+    download(fname, blob);
     toast('Tu documento, lleno: ' + n + ' números puestos.');
   } catch(e){ toast('No se pudo llenar el documento. Revisa la conexión e intenta de nuevo.'); }
 });
@@ -408,6 +420,7 @@ function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3400);
 }
+setTimeout(() => { ensurePdfLib().catch(() => {}); }, 1200);
 render(); renderTotals();
 </script>
 </body>
