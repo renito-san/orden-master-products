@@ -122,7 +122,7 @@ footer .btn-blue{flex:1}
       </div>
     </div>
     <button class="btn bigmic" id="eMic">🎤 Dictar: «inventario 7, orden 5»</button>
-    <div class="hint" id="eHint">Toca un cuadro y dicta con el 🎤 del teclado, o usa el botón Dictar de abajo.</div>
+    <div class="hint" id="eHint">Dicta así: toca un cuadro, en el teclado toca el 🎤, di solo el número y toca el 🎤 otra vez para parar. Después toca Guardar.</div>
     <div class="actions">
       <button class="btn btn-soft" id="eFoto">📷 Foto de la etiqueta</button>
       <button class="btn btn-blue" id="eSave">Guardar</button>
@@ -222,7 +222,7 @@ function openEditor(p){
   $('#eCode').textContent = p.code + ' · ' + p.um;
   $('#eDesc').textContent = p.desc + ' — ' + (p.cat || '');
   $('#eInv').value = v.i ?? ''; $('#eOrd').value = v.o ?? '';
-  $('#eHint').textContent = 'Toca un cuadro y dicta con el 🎤 del teclado, o usa el botón Dictar de abajo.';
+  $('#eHint').textContent = 'Dicta así: toca un cuadro, en el teclado toca el 🎤, di solo el número y toca el 🎤 otra vez para parar. Después toca Guardar.';
   $('#sheet').classList.add('open');
 }
 function closeEditor(){ $('#sheet').classList.remove('open'); stopListen(); }
@@ -283,7 +283,7 @@ function startListen(){
   if (window._isIOS){
     const inv = $('#eInv');
     try { inv.focus(); inv.setSelectionRange(inv.value.length, inv.value.length); } catch(e) {}
-    $('#eHint').textContent = 'Usa el 🎤 del teclado (abajo a la derecha) y di el número. Si sale en palabras («siete»), al Guardar se convierte solo.';
+    $('#eHint').textContent = 'En el teclado: toca el 🎤, di solo el número y toca el 🎤 otra vez para parar. Después toca Guardar — si el número salió en palabras («siete»), se convierte solo.';
     toast('Toca el 🎤 del teclado para dictar');
     return;
   }
@@ -318,6 +318,7 @@ function startListen(){
   try { rec.start(); } catch(e) { toast('No arrancó el micrófono.'); }
 }
 $('#eMic').addEventListener('click', startListen);
+if (window._isIOS) $('#eMic').textContent = '🎤 Dictar con el teclado';
 /* ---------- Foto / OCR ---------- */
 let tessLoading = null;
 function loadTess(){
