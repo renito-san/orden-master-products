@@ -209,7 +209,7 @@ function render(){
         });
         inp.addEventListener('focus', () => inp.select());
       });
-      row.querySelector('.micbtn').addEventListener('click', e => { e.stopPropagation(); openEditor(p); setTimeout(startListen, 300); });
+      row.querySelector('.micbtn').addEventListener('click', e => { e.stopPropagation(); openEditor(p); setTimeout(startListen, window._isIOS ? 60 : 300); });
       row.addEventListener('click', () => openEditor(p));
       list.appendChild(row);
     }
@@ -277,8 +277,16 @@ function parseDictation(text){
 }
 const pv = s => { const a = parseNumbers(String(s ?? '')); return a.length ? a[0] : null; };
 let rec = null, listening = false, dictLang = 'es-PR';
+window._isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 function stopListen(){ if (rec){ try{ rec.stop(); }catch(e){} } listening = false; const b = $('#eMic'); if (b){ b.classList.remove('listening'); b.textContent = '🎤 Dictar: «inventario 7, orden 5»'; } }
 function startListen(){
+  if (window._isIOS){
+    const inv = $('#eInv');
+    try { inv.focus(); inv.setSelectionRange(inv.value.length, inv.value.length); } catch(e) {}
+    $('#eHint').textContent = 'Usa el 🎤 del teclado (abajo a la derecha) y di el número. Si sale en palabras («siete»), al Guardar se convierte solo.';
+    toast('Toca el 🎤 del teclado para dictar');
+    return;
+  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){ toast('Este navegador no acepta dictado por voz aquí. Usa Safari o Chrome.'); return; }
   if (listening){ stopListen(); return; }
