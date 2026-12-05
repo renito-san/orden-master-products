@@ -115,14 +115,14 @@ footer .btn-blue{flex:1}
     <div class="sub" id="eDesc">—</div>
     <div class="bigfields">
       <div class="big"><label>Inventario</label>
-        <div class="stepper"><button data-step="i,-1">−</button><input id="eInv" type="number" inputmode="numeric" min="0" placeholder="0"><button data-step="i,1">+</button></div>
+        <div class="stepper"><button data-step="i,-1">−</button><input id="eInv" type="text" min="0" placeholder="0"><button data-step="i,1">+</button></div>
       </div>
       <div class="big"><label>Orden</label>
-        <div class="stepper"><button data-step="o,-1">−</button><input id="eOrd" type="number" inputmode="numeric" min="0" placeholder="0"><button data-step="o,1">+</button></div>
+        <div class="stepper"><button data-step="o,-1">−</button><input id="eOrd" type="text" min="0" placeholder="0"><button data-step="o,1">+</button></div>
       </div>
     </div>
     <button class="btn bigmic" id="eMic">🎤 Dictar: «inventario 7, orden 5»</button>
-    <div class="hint" id="eHint">También puedes decir solo un número para el Inventario.</div>
+    <div class="hint" id="eHint">Toca un cuadro y dicta con el 🎤 del teclado, o usa el botón Dictar de abajo.</div>
     <div class="actions">
       <button class="btn btn-soft" id="eFoto">📷 Foto de la etiqueta</button>
       <button class="btn btn-blue" id="eSave">Guardar</button>
@@ -195,14 +195,14 @@ function render(){
         '<div class="desc">' + p.desc + '</div>' +
         '<div class="meta">' + p.um + '</div></div>' +
         '<div class="qtys">' +
-        '<div class="qty"><label>INV</label><input type="number" inputmode="numeric" min="0" data-k="i" value="' + (v.i ?? '') + '"></div>' +
-        '<div class="qty ord"><label>ORD</label><input type="number" inputmode="numeric" min="0" data-k="o" value="' + (v.o ?? '') + '"></div>' +
+        '<div class="qty"><label>INV</label><input type="text" min="0" data-k="i" value="' + (v.i ?? '') + '"></div>' +
+        '<div class="qty ord"><label>ORD</label><input type="text" min="0" data-k="o" value="' + (v.o ?? '') + '"></div>' +
         '<button class="micbtn" title="Dictar por voz">🎤</button>' +
         '</div>';
       row.querySelectorAll('input').forEach(inp => {
         inp.addEventListener('click', e => e.stopPropagation());
         inp.addEventListener('change', () => {
-          const val = inp.value === '' ? '' : Math.max(0, parseInt(inp.value, 10) || 0);
+          const val = inp.value.trim() === '' ? '' : Math.max(0, pv(inp.value) ?? 0);
           inp.value = val;
           if (inp.dataset.k === 'i') setV(p, val, null); else setV(p, null, val);
           row.classList.toggle('done', hasInv(getV(p)));
@@ -222,7 +222,7 @@ function openEditor(p){
   $('#eCode').textContent = p.code + ' · ' + p.um;
   $('#eDesc').textContent = p.desc + ' — ' + (p.cat || '');
   $('#eInv').value = v.i ?? ''; $('#eOrd').value = v.o ?? '';
-  $('#eHint').textContent = 'También puedes decir solo un número para el Inventario.';
+  $('#eHint').textContent = 'Toca un cuadro y dicta con el 🎤 del teclado, o usa el botón Dictar de abajo.';
   $('#sheet').classList.add('open');
 }
 function closeEditor(){ $('#sheet').classList.remove('open'); stopListen(); }
@@ -230,12 +230,12 @@ $('#sheetBg').addEventListener('click', closeEditor);
 document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
   const [k, d] = b.dataset.step.split(',');
   const inp = k === 'i' ? $('#eInv') : $('#eOrd');
-  inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + parseInt(d, 10));
+  inp.value = Math.max(0, (pv(inp.value) ?? 0) + parseInt(d, 10));
 }));
 $('#eSave').addEventListener('click', () => {
   if (!cur) return;
-  const i = $('#eInv').value === '' ? '' : Math.max(0, parseInt($('#eInv').value, 10) || 0);
-  const o = $('#eOrd').value === '' ? '' : Math.max(0, parseInt($('#eOrd').value, 10) || 0);
+  const i = $('#eInv').value.trim() === '' ? '' : Math.max(0, pv($('#eInv').value) ?? 0);
+  const o = $('#eOrd').value.trim() === '' ? '' : Math.max(0, pv($('#eOrd').value) ?? 0);
   setV(cur, i, o); closeEditor(); render();
   toast('Guardado: ' + cur.code);
 });
@@ -275,6 +275,7 @@ function parseDictation(text){
   } else if (nums.length){ inv = nums[0]; }
   return {inv, ord, nums};
 }
+const pv = s => { const a = parseNumbers(String(s ?? '')); return a.length ? a[0] : null; };
 let rec = null, listening = false, dictLang = 'es-PR';
 function stopListen(){ if (rec){ try{ rec.stop(); }catch(e){} } listening = false; const b = $('#eMic'); if (b){ b.classList.remove('listening'); b.textContent = '🎤 Dictar: «inventario 7, orden 5»'; } }
 function startListen(){
